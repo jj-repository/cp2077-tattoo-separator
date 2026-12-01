@@ -24,7 +24,7 @@ Threads: workers get only the queue and plain values (task -> _work). Never touc
 import collections, contextlib, filecmp, glob, hashlib, io, json, os, platform, queue, re, shutil, subprocess
 import sys, tempfile, threading, time, traceback, urllib.request, zipfile
 
-VERSION = "1.3"
+VERSION = "1.4"
 HERE = os.path.dirname(
     os.path.abspath(__file__)
 )  # bundled files (frozen: PyInstaller's _internal)
@@ -99,6 +99,8 @@ except ImportError:  # shown as a message box / console line in main()
     Image = None
 
 SETTINGS = os.path.join(USER, "gui_settings.json")
+# row names per language: the bundled lang\ plus translations dropped next to the .exe (TRANSLATING.txt)
+LANG_DIRS = (tsbuild.LANG_DIR, os.path.join(USER, "lang"))
 OODLE = os.path.join(LOCAL, "oo2ext_7_win64.dll")
 # WolvenKit: our own download, or the copy the Outfit Refitter (same author; called Body Refitter in 1.0) got
 WK_HOME = os.path.join(DATA, "wolvenkit")
@@ -736,7 +738,7 @@ class Project:
             )  # before wiping work
             shutil.rmtree(work, ignore_errors=True)
             with contextlib.redirect_stdout(buf):
-                xl, textures = tsbuild.build(tdir, jdir, cfg)
+                xl, textures = tsbuild.build(tdir, jdir, cfg, LANG_DIRS)
             log("  " + buf.getvalue().splitlines()[0])
         except tsbuild.OrderError:
             raise UserError(

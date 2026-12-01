@@ -12,7 +12,7 @@ rem tools\ on the search path so split_overlay is bundled; unused stdlib parts l
 rem (ssl, hashlib, urllib.request stay: the WolvenKit download needs them)
 "%VENV%\Scripts\python" -m PyInstaller --noconfirm --clean --onedir --windowed --name TattooSeparator ^
   --distpath "%DIST%" --workpath "%WORK%" --specpath "%WORK%" ^
-  --paths "%~dp0tools" --add-data "%~dp0options.example.json;." ^
+  --paths "%~dp0tools" --add-data "%~dp0options.example.json;." --add-data "%~dp0lang;lang" ^
   --exclude-module numpy --exclude-module unittest --exclude-module pydoc --exclude-module doctest ^
   --exclude-module xmlrpc --exclude-module pdb --exclude-module lib2to3 --exclude-module sqlite3 ^
   --exclude-module setuptools --exclude-module pkg_resources --exclude-module PIL.ImageQt ^
@@ -20,6 +20,7 @@ rem (ssl, hashlib, urllib.request stay: the WolvenKit download needs them)
   --exclude-module PIL._avif --exclude-module PIL._webp --exclude-module PIL._imagingft --exclude-module PIL._imagingcms ^
   "%~dp0tattoo_separator_gui.py" || exit /b 1
 copy /y README.md "%DIST%\TattooSeparator\" >nul
+copy /y TRANSLATING.txt "%DIST%\TattooSeparator\" >nul
 copy /y LICENSE "%DIST%\TattooSeparator\LICENSE.txt" >nul
 echo.
 echo Done: %DIST%\TattooSeparator\TattooSeparator.exe

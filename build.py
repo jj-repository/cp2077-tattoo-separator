@@ -61,6 +61,70 @@ CC_SWITCHER, CC_OFF, CC_OPTION = (
 )
 
 
+LANG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lang")
+# Every language the game has. One without a lang file gets the English resource, so the rows never
+# show a raw key (no reliance on ArchiveXL's own fallback).
+GAME_LANGS = (
+    "en-us ar-ar cz-cz de-de es-es es-mx fr-fr hu-hu it-it jp-jp kr-kr pl-pl pt-br ru-ru th-th "
+    "tr-tr ua-ua zh-cn zh-tw"
+).split()
+
+
+def load_langs(dirs):
+    """lang/<code>.json files ({part id: row name}) from each dir; a later dir wins. -> {code: dict}"""
+    langs = {}
+    for d in dirs:
+        if not os.path.isdir(d):
+            continue
+        for f in sorted(os.listdir(d)):
+            if f.lower().endswith(".json"):
+                with open(os.path.join(d, f), encoding="utf-8-sig") as fh:
+                    t = json.load(fh)
+                assert isinstance(t, dict) and all(
+                    isinstance(v, str) for v in t.values()
+                ), '%s: must be {"part": "text"}' % f
+                langs[f[: -len(".json")].lower()] = t
+    return langs
+
+
+def onscreens(entries):
+    """WolvenKit json of an ArchiveXL onscreens resource (localizationPersistenceOnScreenEntries)."""
+    return {
+        "Header": {
+            "WolvenKitVersion": "9.1.1",
+            "WKitJsonVersion": "0.0.9",
+            "GameVersion": 2310,
+            "DataType": "CR2W",
+            "ArchiveFileName": "",
+        },
+        "Data": {
+            "Version": 195,
+            "BuildVersion": 0,
+            "EmbeddedFiles": [],
+            "RootChunk": {
+                "$type": "JsonResource",
+                "cookingPlatform": "PLATFORM_PC",
+                "root": {
+                    "HandleId": "0",
+                    "Data": {
+                        "$type": "localizationPersistenceOnScreenEntries",
+                        "entries": [
+                            {
+                                "$type": "localizationPersistenceOnScreenEntry",
+                                "femaleVariant": text,
+                                "maleVariant": "",
+                                "primaryKey": "0",
+                                "secondaryKey": key,
+                            }
+                            for key, text in entries
+                        ],
+                    },
+                },
+            },
+        },
+    }
+
+
 def dp(p):  # accept / or \ in the config, game depot paths use \
     return p.replace("/", "\\")
 
@@ -126,8 +190,9 @@ class OrderError(Exception):
     """Existing options were reordered or removed (see check_order)."""
 
 
-def build(templates, out_dir, config):
+def build(templates, out_dir, config, lang_dirs=(LANG_DIR,)):
     """Write every generated file as <out_dir>/<depot path>.json plus the .archive.xl.
+    Row names come from lang/<code>.json (keys = part ids, en-us = base and fallback).
     Returns (archive.xl path, sorted texture depot paths). Raises OrderError / AssertionError."""
     a = argparse.Namespace(templates=templates, out=out_dir, config=config)
     cfg = json.load(open(a.config, encoding="utf-8"))
@@ -157,6 +222,8 @@ def build(templates, out_dir, config):
             list(KINDS),
         )
     check_order(a.config, parts, opts)
+    langs = load_langs(lang_dirs)
+    en = langs.get("en-us", {})
 
     def load(n):
         return json.load(open(os.path.join(a.templates, n + ".json"), encoding="utf-8"))
@@ -220,7 +287,9 @@ def build(templates, out_dir, config):
         ) = [], [], []
         for i, n in enumerate(names):
             app = copy.deepcopy(a0)
-            app["HandleId"] = "a%d" % i  # unique before renumber (copies share the template's id)
+            app["HandleId"] = (
+                "a%d" % i
+            )  # unique before renumber (copies share the template's id)
             app["Data"]["name"]["$value"] = n
             app["Data"]["chunkMaterials"] = [
                 {"$type": "CName", "$storage": "string", "$value": n}
@@ -298,7 +367,7 @@ def build(templates, out_dir, config):
         d = sw["Data"]
         d["name"]["$value"], d["localizedName"], d["index"], d["defaultIndex"] = (
             swname,
-            p["label"],
+            swname,  # secondary key in our onscreens resources (row name per language)
             p["ui_index"],
             0,
         )
@@ -336,9 +405,29 @@ def build(templates, out_dir, config):
     cc_path = root + prefix + "_tattoos_pwa.inkcharcustomization"
     save(cc, cc_path)
 
+    # --- row names: one onscreens resource per lang file; missing keys fall back to English
+    rows = [pid for pid in parts if names_of(part=pid)]
+    loc = {}
+    for code in sorted(set(langs) | {"en-us"}):
+        t = langs.get(code, {})
+        rel = root + "%s_tattoos_%s.json" % (prefix, code)
+        save(
+            onscreens(
+                [
+                    (comp_name(pid), t.get(pid) or en.get(pid) or parts[pid]["label"])
+                    for pid in rows
+                ]
+            ),
+            rel,
+        )
+        loc[code] = rel
+
     xl = os.path.join(a.out, prefix + "_tattoos.archive.xl")
     with open(xl, "w", encoding="utf-8") as f:
         f.write("customizations:\n  female: %s\n" % cc_path)
+        f.write("localization:\n  onscreens:\n")
+        for code in sorted(set(GAME_LANGS) | set(loc)):
+            f.write("    %s: %s\n" % (code, loc.get(code, loc["en-us"])))
 
     # --- self-checks: switcher options exist, every option has its app appearance, names unique
     for o in out:

@@ -4,6 +4,7 @@
 *.png
 *.json
 !options.example.json
+!lang/*.json
 # GUI: remembered WolvenKit/game folder (local paths)
 gui_settings.json
 

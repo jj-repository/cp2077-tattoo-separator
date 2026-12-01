@@ -289,7 +289,8 @@ tattoo onto the skin, even when the setting is *Off*.
 | `.morphtarget` | Body only: lets the body layer follow the breast-size slider. |
 | `.app` | One entry per design that says "show this layer with this design". |
 | `.inkcharcustomization` | The settings in the editor: per part one setting with *Off* plus the designs. |
-| `.archive.xl` | Tells ArchiveXL to load these editor settings. |
+| `<prefix>_tattoos_<language>.json` | The setting names ("Left Arm Tattoo" ...) in one language, from `lang\<language>.json`. |
+| `.archive.xl` | Tells ArchiveXL to load these editor settings and the setting names for every game language. |
 
 ### Why the settings don't replace each other
 
@@ -335,6 +336,13 @@ Every setting has a fixed internal name built from your prefix and the part, for
 `mytat_left_arm_tattoo_switcher`. Mods that decide which editor settings appear where (for example
 NC Salons and its per-service filter) can use these names to show the tattoo settings only at a
 tattoo studio and hide them from the mirror at home. Where to enter the names depends on that mod.
+
+## 8. Translating the setting names
+
+The setting names in the editor come from `lang\en-us.json`. A translator copies it to e.g.
+`lang\de-de.json`, translates the text and shares only that file. Players drop it into a `lang`
+folder next to the tool and build again. See [TRANSLATING.txt](TRANSLATING.txt). Missing names
+fall back to English; tattoo names are typed by each player and need no translation.
 
 ## Credits
 

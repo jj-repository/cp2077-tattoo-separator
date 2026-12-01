@@ -248,7 +248,7 @@ def session1(a, d):
         and "Download it now automatically?" in ask,
         "asks to download",
     )
-    check(d.root.title() == "Tattoo Separator 1.3", "window title %r" % d.root.title())
+    check(d.root.title() == "Tattoo Separator 1.4", "window title %r" % d.root.title())
     check(app.wk_var.get().startswith("not set"), "WolvenKit shows 'not set'")
     check(app.tpl_var.get().startswith("not set"), "Fun Tattoos file shows 'not set'")
     check(
@@ -776,7 +776,7 @@ def session1(a, d):
             "3. Current mod",
             "4. What happened (log)",
             "5. Game folder check",
-            "Tattoo Separator 1.3",
+            "Tattoo Separator 1.4",
             "Running as: "
             + (
                 "TattooSeparator.exe"

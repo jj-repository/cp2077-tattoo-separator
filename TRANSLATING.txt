@@ -1,0 +1,18 @@
+Translating Tattoo Separator's in-game text
+===========================================
+
+The in-game row names (Left Arm Tattoo, Right Arm Tattoo, Torso Tattoo, Legs Tattoo, Chest Tattoo)
+live in one small file: lang\en-us.json. "Off" already comes in every game language.
+
+1. Copy lang\en-us.json and name the copy after the game language code, e.g. de-de.json.
+   Codes: ar-ar cz-cz de-de es-es es-mx fr-fr hu-hu it-it jp-jp kr-kr pl-pl pt-br ru-ru th-th
+   tr-tr ua-ua zh-cn zh-tw
+2. Translate only the text on the right. Keep the keys on the left ("left_arm" ...) as they are.
+   Save as UTF-8.
+3. Share just that one file (on Nexus: upload it as a translation of Tattoo Separator).
+
+Players put the file in the "lang" folder next to TattooSeparator.exe (create the folder if it
+isn't there), then click "Build mod" and "Install to game" again. A missing key falls back to
+English, and a language without a file shows English.
+
+Tattoo names are the ones each player types in the tool, so they need no translation.
